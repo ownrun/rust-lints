@@ -1,9 +1,13 @@
 [workspace]
-members = ["lints/typed-errors", "lints/functional-iteration"]
+members = [
+  "lints/typed-errors",
+  "lints/functional-iteration",
+  "lints/qualified-macros",
+]
 resolver = "3"
 
 [workspace.package]
-version = "0.1.4"
+version = "0.1.5"
 edition = "2024"
 license = "Apache-2.0"
 publish = false

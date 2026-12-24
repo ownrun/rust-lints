@@ -337,7 +337,7 @@ checksum = "4bdf85a5bc8b49a7a104626cda0d7687a65acf630529b5486b88f92a0d1160c1"
 
 [[package]]
 name = "functional_iteration"
-version = "0.1.4"
+version = "0.1.5"
 dependencies = [
  "dylint_linting",
  "dylint_testing",
@@ -599,6 +599,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "985e7ec9bb745e6ce6535b544d84d6cd6f7ad8bd711c398938ae983b91a766d9"
 dependencies = [
  "unicode-ident",
+]
+
+[[package]]
+name = "qualified_macros"
+version = "0.1.5"
+dependencies = [
+ "dylint_linting",
+ "dylint_testing",
+ "serde",
 ]
 
 [[package]]
@@ -935,7 +944,7 @@ checksum = "35ce68ad442924d0ecb5b35745e9f6c4acff2825ebb76cfccafacef9eed5315f"
 
 [[package]]
 name = "typed_errors"
-version = "0.1.4"
+version = "0.1.5"
 dependencies = [
  "async-trait",
  "dylint_linting",

@@ -35,11 +35,12 @@ jobs:
       - name: Check that the lints load in another project
         working-directory: tests/consumer
         run: |
-          # The project breaks both rules, so Dylint is expected to fail here.
+          # The project breaks every rule, so Dylint is expected to fail here.
           check() {
             cargo dylint --all --workspace -- --locked "$@" 2>&1 | tee "$RUNNER_TEMP/dylint.log"
             grep -q untyped_result_error "$RUNNER_TEMP/dylint.log"
             grep -q prefer_functional_iteration "$RUNNER_TEMP/dylint.log"
+            grep -q unqualified_macro "$RUNNER_TEMP/dylint.log"
           }
           check --all-targets
           check --target wasm32-unknown-unknown
