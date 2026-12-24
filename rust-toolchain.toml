@@ -1,5 +1,4 @@
 [toolchain]
 channel = "nightly-2026-11-12"
 profile = "minimal"
-components = ["llvm-tools-preview", "rustc-dev", "rustfmt"]
-targets = ["wasm32-unknown-unknown"]
+components = ["clippy", "llvm-tools-preview", "rustc-dev", "rustfmt"]

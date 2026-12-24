@@ -1,0 +1,115 @@
+error: returning a Result with `std::string::String` as the error type
+  --> $DIR/trait_impls.rs:8:24
+   |
+LL |     fn owned(&self) -> Result<(), String>;
+   |                        ^^^^^^^^^^^^^^^^^^
+   |
+   = help: return a typed error that preserves the cause of failure
+   = note: `#[forbid(untyped_result_error)]` on by default
+
+error: returning a Result with `&str` as the error type
+  --> $DIR/trait_impls.rs:9:27
+   |
+LL |     fn borrowed(&self) -> Result<(), &'static str>;
+   |                           ^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: return a typed error that preserves the cause of failure
+
+error: returning a Result with `&str` as the error type
+  --> $DIR/trait_impls.rs:10:25
+   |
+LL |     fn elided(&self) -> Result<(), &str>;
+   |                         ^^^^^^^^^^^^^^^^
+   |
+   = help: return a typed error that preserves the cause of failure
+
+error: returning a Result with `()` as the error type
+  --> $DIR/trait_impls.rs:11:23
+   |
+LL |     fn unit(&self) -> Result<(), ()>;
+   |                       ^^^^^^^^^^^^^^
+   |
+   = help: return a typed error that preserves the cause of failure
+
+error: returning a Result with `std::string::String` as the error type
+  --> $DIR/trait_impls.rs:12:26
+   |
+LL |     fn wrapped(&self) -> Option<Result<(), String>>;
+   |                          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: return a typed error that preserves the cause of failure
+
+error: returning a Result with `std::string::String` as the error type
+  --> $DIR/trait_impls.rs:13:36
+   |
+LL |     async fn async_owned(&self) -> Result<(), String>;
+   |                                    ^^^^^^^^^^^^^^^^^^
+   |
+   = help: return a typed error that preserves the cause of failure
+
+error: returning a Result with `std::string::String` as the error type
+  --> $DIR/trait_impls.rs:47:28
+   |
+LL |     fn super_err(&self) -> Result<(), Self::Error>;
+   |                            ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: return a typed error that preserves the cause of failure
+
+error: returning a Result with `std::string::String` as the error type
+  --> $DIR/trait_impls.rs:70:22
+   |
+LL |     fn run(&self) -> Result<(), Self::Error> {
+   |                      ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: return a typed error that preserves the cause of failure
+
+error: returning a Result with `std::string::String` as the error type
+  --> $DIR/trait_impls.rs:74:34
+   |
+LL |     async fn async_run(&self) -> Result<(), Self::Error> {
+   |                                  ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: return a typed error that preserves the cause of failure
+
+error: returning a Result with `&str` as the error type
+  --> $DIR/trait_impls.rs:84:26
+   |
+LL |     fn produce(&self) -> Result<(), &'static str> {
+   |                          ^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: return a typed error that preserves the cause of failure
+
+error: returning a Result with `()` as the error type
+  --> $DIR/trait_impls.rs:98:23
+   |
+LL |     fn call(&self) -> Self::Output {
+   |                       ^^^^^^^^^^^^
+   |
+   = help: return a typed error that preserves the cause of failure
+
+error: returning a Result with `()` as the error type
+  --> $DIR/trait_impls.rs:106:25
+   |
+LL |     fn nested(&self) -> Result<Self::Ok, ()>;
+   |                         ^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: return a typed error that preserves the cause of failure
+
+error: returning a Result with `std::string::String` as the error type
+  --> $DIR/trait_impls.rs:112:25
+   |
+LL |     fn nested(&self) -> Result<Self::Ok, ()> {
+   |                         ^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: return a typed error that preserves the cause of failure
+
+error: returning a Result with `std::string::String` as the error type
+  --> $DIR/trait_impls.rs:120:29
+   |
+LL |     fn from_str(_: &str) -> Result<Self, Self::Err> {
+   |                             ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: return a typed error that preserves the cause of failure
+
+error: aborting due to 14 previous errors
+
