@@ -1,0 +1,28 @@
+error: `println!` is called without its full path
+  --> $DIR/calls.rs:28:5
+   |
+LL |     println!("bare");
+   |     ^^^^^^^ help: use the full path: `std::println`
+   |
+   = note: `#[deny(unqualified_macro)]` on by default
+
+error: `say!` is called without its full path
+  --> $DIR/calls.rs:29:5
+   |
+LL |     say!("renamed");
+   |     ^^^ help: use the full path: `std::println`
+
+error: `println!` is called without its full path
+  --> $DIR/calls.rs:30:21
+   |
+LL |     pass_through! { println!("nested in another macro's arguments"); }
+   |                     ^^^^^^^ help: use the full path: `std::println`
+
+error: `println!` is called without its full path
+  --> $DIR/calls.rs:31:22
+   |
+LL |     let closure = || println!("in a closure");
+   |                      ^^^^^^^ help: use the full path: `std::println`
+
+error: aborting due to 4 previous errors
+
