@@ -2,3 +2,5 @@
 channel = "nightly-2026-11-12"
 profile = "minimal"
 components = ["clippy", "llvm-tools-preview", "rustc-dev", "rustfmt"]
+# Projects that lint wasm code need this target on the lint toolchain.
+targets = ["wasm32-unknown-unknown"]
