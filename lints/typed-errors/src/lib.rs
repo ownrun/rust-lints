@@ -11,7 +11,7 @@ use rustc_hir as hir;
 use rustc_hir::def_id::DefId;
 use rustc_lint::{LateContext, LateLintPass, LintContext};
 use rustc_middle::ty::{self, Ty};
-use rustc_span::sym;
+use rustc_span::{Span, sym};
 
 dylint_linting::declare_late_lint! {
     /// Reject string and unit error types in function return values.
@@ -63,7 +63,7 @@ fn check<'tcx>(
     if let Some(error) = untyped_error(cx, output, trait_output) {
         cx.emit_span_lint(
             UNTYPED_RESULT_ERROR,
-            ret.span,
+            boxed_output_span(cx, ret).unwrap_or(ret.span),
             rustc_errors::DiagDecorator(|diag| {
                 diag.primary_message(format!(
                     "returning a Result with `{error}` as the error type"
@@ -94,9 +94,9 @@ fn fn_output<'tcx>(
     boxed_future_output(tcx, output).unwrap_or(output)
 }
 
-/// The output of a `Pin<Box<dyn Future>>`, the type behind `BoxFuture`.
+/// The output of a `Box<dyn Future>`, pinned or not.
 fn boxed_future_output<'tcx>(tcx: ty::TyCtxt<'tcx>, ty: Ty<'tcx>) -> Option<Ty<'tcx>> {
-    let ty::Dynamic(bounds, ..) = ty.pinned_ty()?.boxed_ty()?.kind() else {
+    let ty::Dynamic(bounds, ..) = ty.pinned_ty().unwrap_or(ty).boxed_ty()?.kind() else {
         return None;
     };
     let output = bounds
@@ -105,6 +105,39 @@ fn boxed_future_output<'tcx>(tcx: ty::TyCtxt<'tcx>, ty: Ty<'tcx>) -> Option<Ty<'
     tcx.instantiate_bound_regions_with_erased(output)
         .term
         .as_type()
+}
+
+/// Where the source names the output of a boxed future. `#[async_trait]` generates the box around
+/// a type the user wrote, and rustc drops lints that point at another crate's macro.
+fn boxed_output_span<'tcx>(cx: &LateContext<'tcx>, mut ty: &hir::Ty<'tcx>) -> Option<Span> {
+    while let hir::TyKind::Path(hir::QPath::Resolved(_, path)) = ty.kind {
+        let def_id = path.res.opt_def_id()?;
+        if !cx.tcx.is_lang_item(def_id, LangItem::Pin)
+            && !cx.tcx.is_lang_item(def_id, LangItem::OwnedBox)
+        {
+            return None;
+        }
+        ty = path
+            .segments
+            .last()?
+            .args()
+            .args
+            .iter()
+            .find_map(|arg| match arg {
+                hir::GenericArg::Type(ty) => Some(ty.as_unambig_ty()),
+                _ => None,
+            })?;
+    }
+    let hir::TyKind::TraitObject(bounds, _) = ty.kind else {
+        return None;
+    };
+    bounds
+        .iter()
+        .filter_map(|bound| bound.trait_ref.path.segments.last())
+        .flat_map(|segment| segment.args().constraints)
+        .find(|constraint| constraint.ident.name == sym::Output)?
+        .ty()
+        .map(|output| output.span)
 }
 
 /// The output a trait requires of an associated future, as in `type Future: Future<Output = T>`.
@@ -178,4 +211,9 @@ fn signatures() {
     dylint_testing::ui::Test::src_base(env!("CARGO_CRATE_NAME"), "ui")
         .rustc_flags(["--edition=2024"])
         .run();
+}
+
+#[test]
+fn async_trait() {
+    dylint_testing::ui::Test::example(env!("CARGO_PKG_NAME"), "async_trait").run();
 }

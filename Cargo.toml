@@ -9,6 +9,7 @@ license = "Apache-2.0"
 publish = false
 
 [workspace.dependencies]
+async-trait = "=0.1.91"
 dylint_linting = "=6.7.0"
 dylint_testing = "=6.7.0"
 

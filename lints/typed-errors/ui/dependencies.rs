@@ -11,6 +11,7 @@ impl dependency::Fixed for Value {
 }
 
 dependency::dependency_fn!(from_dependency_macro);
+dependency::dependency_boxed_fn!(boxed_from_dependency_macro);
 
 macro_rules! local_fn {
     ($name:ident) => {

@@ -13,6 +13,10 @@ pub fn aliased(_: &str) -> BoxFuture<'_, Result<(), &str>> {
     Box::pin(async { Ok(()) })
 }
 
+pub fn unpinned() -> Box<dyn Future<Output = Result<(), String>> + Unpin> {
+    Box::new(std::future::ready(Ok(())))
+}
+
 pub fn typed() -> BoxFuture<'static, Result<String, std::io::Error>> {
     Box::pin(async { Ok(String::new()) })
 }

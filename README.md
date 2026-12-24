@@ -8,10 +8,11 @@ Custom [Dylint](https://github.com/trailofbits/dylint) lint libraries for Cargo 
 | [functional_iteration](lints/functional-iteration) | `prefer_functional_iteration` | Warn | Handwritten `for`, `while` and `while let` loops |
 
 The error check resolves aliases, associated types and async outputs, including
-`Pin<Box<dyn Future>>`. It follows `Option` and the success type of `Result`, and
-skips trait impl methods when the trait itself fixes the error type. Other error
-types do not have to implement `std::error::Error` to pass. Plain `loop` and
-macro-generated loops are outside the iteration check.
+`Box<dyn Future>`, pinned or not, and `#[async_trait]` methods. It follows
+`Option` and the success type of `Result`, and skips trait impl methods when the
+trait itself fixes the error type. Other error types do not have to implement
+`std::error::Error` to pass. Plain `loop` and macro-generated loops are outside
+the iteration check.
 
 ## Use in a workspace
 

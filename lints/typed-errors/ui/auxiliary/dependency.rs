@@ -13,3 +13,12 @@ macro_rules! dependency_fn {
         }
     };
 }
+
+#[macro_export]
+macro_rules! dependency_boxed_fn {
+    ($name:ident) => {
+        pub fn $name() -> Box<dyn Future<Output = Result<(), String>> + Unpin> {
+            Box::new(std::future::ready(Ok(())))
+        }
+    };
+}

@@ -1,0 +1,19 @@
+error: returning a Result with `std::string::String` as the error type
+  --> $DIR/async_trait.rs:7:28
+   |
+LL |     async fn run(&self) -> Result<(), String>;
+   |                            ^^^^^^^^^^^^^^^^^^
+   |
+   = help: return a typed error that preserves the cause of failure
+   = note: `#[forbid(untyped_result_error)]` on by default
+
+error: returning a Result with `std::string::String` as the error type
+  --> $DIR/async_trait.rs:28:28
+   |
+LL |     async fn run(&self) -> Result<(), Self::Error> {
+   |                            ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: return a typed error that preserves the cause of failure
+
+error: aborting due to 2 previous errors
+

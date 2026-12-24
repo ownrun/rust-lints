@@ -1,5 +1,5 @@
 error: returning a Result with `std::string::String` as the error type
-  --> $DIR/dependencies.rs:17:27
+  --> $DIR/dependencies.rs:18:27
    |
 LL | macro_rules! local_fn {
 LL |     ($name:ident) => {
