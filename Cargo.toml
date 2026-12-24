@@ -1,5 +1,9 @@
 [workspace]
-members = ["lints/typed-errors", "lints/functional-iteration", "lints/qualified-macros"]
+members = [
+  "lints/typed-errors",
+  "lints/functional-iteration",
+  "lints/qualified-macros",
+]
 resolver = "3"
 
 [workspace.package]
