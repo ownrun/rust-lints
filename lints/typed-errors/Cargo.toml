@@ -12,6 +12,7 @@ crate-type = ["cdylib"]
 dylint_linting.workspace = true
 
 [dev-dependencies]
+async-trait.workspace = true
 dylint_testing.workspace = true
 
 [lints]

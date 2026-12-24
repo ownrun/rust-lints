@@ -1,0 +1,16 @@
+error: returning a Result with `std::string::String` as the error type
+  --> $DIR/dependencies.rs:18:27
+   |
+LL | macro_rules! local_fn {
+LL |     ($name:ident) => {
+LL |         pub fn $name() -> Result<(), String> {
+   |                           ^^^^^^^^^^^^^^^^^^
+...
+LL | local_fn!(from_local_macro);
+   | --------------------------- in this macro invocation
+   |
+   = help: return a typed error that preserves the cause of failure
+   = note: `#[forbid(untyped_result_error)]` on by default
+
+error: aborting due to 1 previous error
+

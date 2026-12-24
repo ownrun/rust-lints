@@ -39,5 +39,13 @@ LL |     pub fn nested(&self) -> Option<Result<(), String>> {
    |
    = help: return a typed error that preserves the cause of failure
 
-error: aborting due to 5 previous errors
+error: returning a Result with `std::string::String` as the error type
+  --> $DIR/results.rs:48:25
+   |
+LL | pub fn impl_future() -> impl Future<Output = Result<(), String>> {
+   |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: return a typed error that preserves the cause of failure
+
+error: aborting due to 6 previous errors
 

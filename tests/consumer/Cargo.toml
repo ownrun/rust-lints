@@ -1,0 +1,11 @@
+# A separate project that loads the lints the way users do. CI runs Dylint on it.
+[package]
+name = "consumer"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[workspace.metadata.dylint]
+libraries = [{ path = "../..", pattern = "lints/*" }]

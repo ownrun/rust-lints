@@ -45,6 +45,10 @@ pub fn unrelated() -> custom::Result<(), String> {
     custom::Result((), String::new())
 }
 
+pub fn impl_future() -> impl Future<Output = Result<(), String>> {
+    async { Ok(()) }
+}
+
 fn main() {
     drop(private());
 }

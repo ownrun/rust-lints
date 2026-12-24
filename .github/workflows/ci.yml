@@ -25,10 +25,19 @@ jobs:
       - name: Check formatting
         run: |
           cargo fmt --all --check
-          rustfmt --edition "$(awk -F'"' '/^edition = / { print $2; exit }' Cargo.toml)" --check lints/*/ui/*.rs
+          rustfmt --edition "$(awk -F'"' '/^edition = / { print $2; exit }' Cargo.toml)" --check lints/*/ui/*.rs lints/*/ui/auxiliary/*.rs
       - name: Check lints
         run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - name: Test
         run: cargo test --locked
+      - name: Install cargo-dylint
+        run: cargo install --locked cargo-dylint --version 6.7.0
+      - name: Check that the lints load in another project
+        working-directory: tests/consumer
+        run: |
+          # The project breaks both rules, so Dylint is expected to fail here.
+          cargo dylint --all --workspace -- --locked --all-targets 2>&1 | tee "$RUNNER_TEMP/dylint.log"
+          grep -q untyped_result_error "$RUNNER_TEMP/dylint.log"
+          grep -q prefer_functional_iteration "$RUNNER_TEMP/dylint.log"
       - name: Check dependencies
         run: cargo deny check

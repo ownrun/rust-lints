@@ -1,0 +1,51 @@
+error: returning a Result with `std::string::String` as the error type
+  --> $DIR/boxed_futures.rs:8:48
+   |
+LL | pub fn direct() -> Pin<Box<dyn Future<Output = Result<(), String>>>> {
+   |                                                ^^^^^^^^^^^^^^^^^^
+   |
+   = help: return a typed error that preserves the cause of failure
+   = note: `#[forbid(untyped_result_error)]` on by default
+
+error: returning a Result with `&str` as the error type
+  --> $DIR/boxed_futures.rs:12:28
+   |
+LL | pub fn aliased(_: &str) -> BoxFuture<'_, Result<(), &str>> {
+   |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: return a typed error that preserves the cause of failure
+
+error: returning a Result with `std::string::String` as the error type
+  --> $DIR/boxed_futures.rs:16:46
+   |
+LL | pub fn unpinned() -> Box<dyn Future<Output = Result<(), String>> + Unpin> {
+   |                                              ^^^^^^^^^^^^^^^^^^
+   |
+   = help: return a typed error that preserves the cause of failure
+
+error: returning a Result with `std::string::String` as the error type
+  --> $DIR/boxed_futures.rs:29:22
+   |
+LL |     fn run(&self) -> BoxFuture<'_, Result<(), String>>;
+   |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: return a typed error that preserves the cause of failure
+
+error: returning a Result with `std::string::String` as the error type
+  --> $DIR/boxed_futures.rs:47:22
+   |
+LL |     fn run(&self) -> BoxFuture<'_, Result<(), Self::Error>> {
+   |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: return a typed error that preserves the cause of failure
+
+error: returning a Result with `std::string::String` as the error type
+  --> $DIR/boxed_futures.rs:77:23
+   |
+LL |     fn call(&self) -> Self::Future {
+   |                       ^^^^^^^^^^^^
+   |
+   = help: return a typed error that preserves the cause of failure
+
+error: aborting due to 6 previous errors
+
