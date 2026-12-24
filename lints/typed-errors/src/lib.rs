@@ -55,8 +55,11 @@ fn check<'tcx>(
     };
     let tcx = cx.tcx;
     let output = fn_output(tcx, owner.to_def_id(), cx.typing_env());
-    let trait_output = trait_item
-        .map(|def_id| fn_output(tcx, def_id, ty::TypingEnv::non_body_analysis(tcx, def_id)));
+    let trait_output = trait_item.map(|def_id| {
+        let typing_env = ty::TypingEnv::non_body_analysis(tcx, def_id);
+        let output = fn_output(tcx, def_id, typing_env);
+        associated_future_output(tcx, output, typing_env).unwrap_or(output)
+    });
     if let Some(error) = untyped_error(cx, output, trait_output) {
         cx.emit_span_lint(
             UNTYPED_RESULT_ERROR,
@@ -102,6 +105,21 @@ fn boxed_future_output<'tcx>(tcx: ty::TyCtxt<'tcx>, ty: Ty<'tcx>) -> Option<Ty<'
     tcx.instantiate_bound_regions_with_erased(output)
         .term
         .as_type()
+}
+
+/// The output a trait requires of an associated future, as in `type Future: Future<Output = T>`.
+fn associated_future_output<'tcx>(
+    tcx: ty::TyCtxt<'tcx>,
+    ty: Ty<'tcx>,
+    typing_env: ty::TypingEnv<'tcx>,
+) -> Option<Ty<'tcx>> {
+    let ty::Alias(..) = ty.kind() else {
+        return None;
+    };
+    let future_output = tcx.lang_items().future_output()?;
+    let output = Ty::new_projection(tcx, ty::IsRigid::No, future_output, [ty]);
+    tcx.try_normalize_erasing_regions(typing_env, ty::Unnormalized::new_wip(output))
+        .ok()
 }
 
 fn untyped_error<'tcx>(

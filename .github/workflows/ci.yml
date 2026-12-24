@@ -25,7 +25,7 @@ jobs:
       - name: Check formatting
         run: |
           cargo fmt --all --check
-          rustfmt --edition "$(awk -F'"' '/^edition = / { print $2; exit }' Cargo.toml)" --check lints/*/ui/*.rs
+          rustfmt --edition "$(awk -F'"' '/^edition = / { print $2; exit }' Cargo.toml)" --check lints/*/ui/*.rs lints/*/ui/auxiliary/*.rs
       - name: Check lints
         run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - name: Test

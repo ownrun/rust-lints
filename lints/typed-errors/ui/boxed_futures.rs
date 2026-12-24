@@ -45,4 +45,34 @@ impl AssocError for Value {
     }
 }
 
+pub trait FixedFuture {
+    type Future: Future<Output = Result<(), String>>;
+
+    fn call(&self) -> Self::Future;
+}
+
+impl FixedFuture for Value {
+    type Future = BoxFuture<'static, Result<(), String>>;
+
+    fn call(&self) -> Self::Future {
+        Box::pin(async { Ok(()) })
+    }
+}
+
+pub trait Service {
+    type Error;
+    type Future: Future<Output = Result<(), Self::Error>>;
+
+    fn call(&self) -> Self::Future;
+}
+
+impl Service for Value {
+    type Error = String;
+    type Future = BoxFuture<'static, Result<(), String>>;
+
+    fn call(&self) -> Self::Future {
+        Box::pin(async { Ok(()) })
+    }
+}
+
 fn main() {}
