@@ -7,10 +7,11 @@ Two [Dylint](https://github.com/trailofbits/dylint) libraries for Cargo workspac
 | [typed_errors](lints/typed-errors) | `untyped_result_error` | Forbid | Functions and methods returning `Result` with `String`, `&str` or `()` errors |
 | [functional_iteration](lints/functional-iteration) | `prefer_functional_iteration` | Warn | Handwritten `for`, `while` and `while let` loops |
 
-The error check resolves aliases, associated types and async outputs. It follows
-`Option` and the success type of `Result`. Other error types do not have to
-implement `std::error::Error` to pass. Plain `loop` and macro-generated loops
-are outside the iteration check.
+The error check resolves aliases, associated types and async outputs, follows
+`Option` and the success type of `Result`, and skips trait impl methods when the
+trait itself fixes the error type. Other error types do not have to implement
+`std::error::Error` to pass. Plain `loop` and macro-generated loops are outside
+the iteration check.
 
 ## Use in a workspace
 
@@ -27,7 +28,7 @@ libraries = [
 With rustup installed, run these commands from the workspace root.
 
 ```sh
-cargo install --locked --version 6.7.0 cargo-dylint dylint-link
+cargo install --locked cargo-dylint
 cargo dylint --all --workspace -- --locked --all-targets
 ```
 
@@ -37,12 +38,13 @@ reject loops. Run Dylint separately for each additional target or feature set.
 
 ## Develop
 
-Install the tools above and run the following in this repository. The
-[toolchain](rust-toolchain.toml) pins the compiler used by both libraries.
+Only `rustup` is needed to run tests locally; the required toolchain and
+components are pinned in [rust-toolchain.toml](rust-toolchain.toml). All local
+and CI checks live in [Makefile](Makefile):
 
 ```sh
-cargo fmt --all --check
-cargo test --locked
+make test   # or: cargo test --locked
+make check  # full CI check suite (requires cargo-deny)
 ```
 
 Licensed under [Apache-2.0](LICENSE).
