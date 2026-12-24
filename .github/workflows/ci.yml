@@ -36,8 +36,12 @@ jobs:
         working-directory: tests/consumer
         run: |
           # The project breaks both rules, so Dylint is expected to fail here.
-          cargo dylint --all --workspace -- --locked --all-targets 2>&1 | tee "$RUNNER_TEMP/dylint.log"
-          grep -q untyped_result_error "$RUNNER_TEMP/dylint.log"
-          grep -q prefer_functional_iteration "$RUNNER_TEMP/dylint.log"
+          check() {
+            cargo dylint --all --workspace -- --locked "$@" 2>&1 | tee "$RUNNER_TEMP/dylint.log"
+            grep -q untyped_result_error "$RUNNER_TEMP/dylint.log"
+            grep -q prefer_functional_iteration "$RUNNER_TEMP/dylint.log"
+          }
+          check --all-targets
+          check --target wasm32-unknown-unknown
       - name: Check dependencies
         run: cargo deny check

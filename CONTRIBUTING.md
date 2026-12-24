@@ -10,8 +10,8 @@ cargo test --locked
 ```
 
 [tests/consumer](tests/consumer) is a separate project that breaks every rule on
-purpose. CI runs `cargo dylint` on it to check that the lints load outside this
-workspace.
+purpose. CI runs `cargo dylint` on it, natively and for wasm, to check that the
+lints load outside this workspace.
 
 See [.github/workflows/ci.yml](.github/workflows/ci.yml) for the full CI check
 suite.
