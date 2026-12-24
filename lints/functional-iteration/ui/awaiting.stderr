@@ -1,0 +1,22 @@
+warning: prefer iterator or stream combinators to explicit iteration
+  --> $DIR/awaiting.rs:22:5
+   |
+LL |     for _ in all().await {}
+   |     ^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(prefer_functional_iteration)]` on by default
+
+warning: prefer iterator or stream combinators to explicit iteration
+  --> $DIR/awaiting.rs:23:5
+   |
+LL |     for _ in 0..3 {
+   |     ^^^^^^^^^^^^^
+
+warning: prefer iterator or stream combinators to explicit iteration
+  --> $DIR/awaiting.rs:33:9
+   |
+LL |         for _ in 0..3 {}
+   |         ^^^^^^^^^^^^^
+
+warning: 3 warnings emitted
+
