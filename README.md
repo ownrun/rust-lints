@@ -7,11 +7,11 @@ Custom [Dylint](https://github.com/trailofbits/dylint) lint libraries for Cargo 
 | [typed_errors](lints/typed-errors) | `untyped_result_error` | Forbid | Functions and methods returning `Result` with `String`, `&str` or `()` errors |
 | [functional_iteration](lints/functional-iteration) | `prefer_functional_iteration` | Warn | Handwritten `for`, `while` and `while let` loops |
 
-The error check resolves aliases, associated types and async outputs, follows
-`Option` and the success type of `Result`, and skips trait impl methods when the
-trait itself fixes the error type. Other error types do not have to implement
-`std::error::Error` to pass. Plain `loop` and macro-generated loops are outside
-the iteration check.
+The error check resolves aliases, associated types and async outputs, including
+`Pin<Box<dyn Future>>`. It follows `Option` and the success type of `Result`, and
+skips trait impl methods when the trait itself fixes the error type. Other error
+types do not have to implement `std::error::Error` to pass. Plain `loop` and
+macro-generated loops are outside the iteration check.
 
 ## Use in a workspace
 

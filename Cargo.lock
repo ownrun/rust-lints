@@ -326,7 +326,7 @@ checksum = "4bdf85a5bc8b49a7a104626cda0d7687a65acf630529b5486b88f92a0d1160c1"
 
 [[package]]
 name = "functional_iteration"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "dylint_linting",
  "dylint_testing",
@@ -924,7 +924,7 @@ checksum = "35ce68ad442924d0ecb5b35745e9f6c4acff2825ebb76cfccafacef9eed5315f"
 
 [[package]]
 name = "typed_errors"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "dylint_linting",
  "dylint_testing",

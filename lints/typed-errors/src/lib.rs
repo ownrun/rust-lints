@@ -85,8 +85,23 @@ fn fn_output<'tcx>(
     // An async function's declared result is the output of its opaque future.
     let output = tcx.get_impl_future_output_ty(output).unwrap_or(output);
     // Resolve projections such as TryFrom::Error in this implementation.
-    tcx.try_normalize_erasing_regions(typing_env, ty::Unnormalized::new_wip(output))
-        .unwrap_or(output)
+    let output = tcx
+        .try_normalize_erasing_regions(typing_env, ty::Unnormalized::new_wip(output))
+        .unwrap_or(output);
+    boxed_future_output(tcx, output).unwrap_or(output)
+}
+
+/// The output of a `Pin<Box<dyn Future>>`, the type behind `BoxFuture`.
+fn boxed_future_output<'tcx>(tcx: ty::TyCtxt<'tcx>, ty: Ty<'tcx>) -> Option<Ty<'tcx>> {
+    let ty::Dynamic(bounds, ..) = ty.pinned_ty()?.boxed_ty()?.kind() else {
+        return None;
+    };
+    let output = bounds
+        .projection_bounds()
+        .find(|bound| tcx.is_lang_item(bound.item_def_id(), LangItem::FutureOutput))?;
+    tcx.instantiate_bound_regions_with_erased(output)
+        .term
+        .as_type()
 }
 
 fn untyped_error<'tcx>(

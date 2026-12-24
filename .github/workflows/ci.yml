@@ -30,5 +30,19 @@ jobs:
         run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - name: Test
         run: cargo test --locked
+      - name: Check that the lints load in another project
+        run: |
+          cargo install --locked cargo-dylint --version 6.7.0
+          cargo new --lib "$RUNNER_TEMP/consumer"
+          cd "$RUNNER_TEMP/consumer"
+          cat >> Cargo.toml <<EOF
+          [workspace.metadata.dylint]
+          libraries = [{ path = "$GITHUB_WORKSPACE", pattern = "lints/*" }]
+          EOF
+          echo 'pub fn f() -> Result<(), String> { for _ in 0..1 {} Ok(()) }' > src/lib.rs
+          # The sample breaks both rules, so Dylint is expected to fail here.
+          cargo dylint --all --workspace -- --all-targets 2>&1 | tee dylint.log
+          grep -q untyped_result_error dylint.log
+          grep -q prefer_functional_iteration dylint.log
       - name: Check dependencies
         run: cargo deny check
