@@ -1,6 +1,6 @@
 # Rust lints
 
-Two [Dylint](https://github.com/trailofbits/dylint) libraries for Cargo workspaces.
+Custom [Dylint](https://github.com/trailofbits/dylint) lint libraries for Cargo workspaces.
 
 | Library | Lint | Default | Checks |
 | --- | --- | --- | --- |
@@ -36,15 +36,5 @@ Select a single library with `--lib typed_errors` or `--lib functional_iteration
 in place of `--all`. Set `DYLINT_RUSTFLAGS=-Fprefer-functional-iteration` to
 reject loops. Run Dylint separately for each additional target or feature set.
 
-## Develop
-
-Only `rustup` is needed to run tests locally; the required toolchain and
-components are pinned in [rust-toolchain.toml](rust-toolchain.toml). All local
-and CI checks live in [Makefile](Makefile):
-
-```sh
-make test   # or: cargo test --locked
-make check  # full CI check suite (requires cargo-deny)
-```
-
-Licensed under [Apache-2.0](LICENSE).
+See [CONTRIBUTING.md](CONTRIBUTING.md) for local development. Licensed under
+[Apache-2.0](LICENSE).
