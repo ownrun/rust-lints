@@ -1,0 +1,43 @@
+error: returning a Result with `std::string::String` as the error type
+  --> $DIR/results.rs:4:17
+   |
+LL | fn private() -> Outcome<u8> {
+   |                 ^^^^^^^^^^^
+   |
+   = help: return a typed error that preserves the cause of failure
+   = note: `#[forbid(untyped_result_error)]` on by default
+
+error: returning a Result with `&str` as the error type
+  --> $DIR/results.rs:8:28
+   |
+LL | pub async fn borrowed() -> Result<(), &'static str> {
+   |                            ^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: return a typed error that preserves the cause of failure
+
+error: returning a Result with `()` as the error type
+  --> $DIR/results.rs:13:22
+   |
+LL |     fn run(&self) -> Result<(), ()>;
+   |                      ^^^^^^^^^^^^^^
+   |
+   = help: return a typed error that preserves the cause of failure
+
+error: returning a Result with `&str` as the error type
+  --> $DIR/results.rs:21:27
+   |
+LL |     fn try_from(_: u8) -> Result<Self, Self::Error> {
+   |                           ^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: return a typed error that preserves the cause of failure
+
+error: returning a Result with `std::string::String` as the error type
+  --> $DIR/results.rs:27:29
+   |
+LL |     pub fn nested(&self) -> Option<Result<(), String>> {
+   |                             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: return a typed error that preserves the cause of failure
+
+error: aborting due to 5 previous errors
+

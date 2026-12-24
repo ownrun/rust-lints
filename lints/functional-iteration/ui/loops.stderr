@@ -1,0 +1,22 @@
+warning: prefer iterator or stream combinators to explicit iteration
+  --> $DIR/loops.rs:9:5
+   |
+LL |     for n in 0..3 {
+   |     ^^^^^^^^^^^^^
+   |
+   = note: `#[warn(prefer_functional_iteration)]` on by default
+
+warning: prefer iterator or stream combinators to explicit iteration
+  --> $DIR/loops.rs:10:9
+   |
+LL |         while values.next().is_some() {
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: prefer iterator or stream combinators to explicit iteration
+  --> $DIR/loops.rs:15:5
+   |
+LL |     'outer: while let Some(n) = values.next() {
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: 3 warnings emitted
+
