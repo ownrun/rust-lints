@@ -17,12 +17,17 @@ trait itself fixes the error type. Other error types do not have to implement
 
 The macro check does nothing until you list macros in `dylint.toml` in the
 workspace root. Name the crate that defines the macro, not one that re-exports it.
-It checks macros that expand to expressions or statements.
+It checks macros that expand to expressions or statements. A path that matches no
+macro is ignored without a warning, so check the spelling.
 
 ```toml
 [qualified_macros]
 macros = ["anyhow::bail"]
 ```
+
+To rewrite existing calls, run
+`cargo dylint --fix --lib qualified_macros --workspace -- --all-targets`.
+Then remove the imports it leaves unused.
 
 ## Use in a workspace
 
@@ -43,8 +48,8 @@ cargo install --locked cargo-dylint
 cargo dylint --all --workspace -- --locked --all-targets
 ```
 
-Select a single library with `--lib typed_errors` or `--lib functional_iteration`
-in place of `--all`. Set `DYLINT_RUSTFLAGS=-Fprefer-functional-iteration` to
+Select a single library in place of `--all` with `--lib` and its name from the
+table, such as `--lib typed_errors`. Set `DYLINT_RUSTFLAGS=-Fprefer-functional-iteration` to
 reject loops. Run Dylint separately for each additional target or feature set.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for local development. Licensed under
