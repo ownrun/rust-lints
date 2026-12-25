@@ -1,0 +1,83 @@
+error: matching on the text of an error
+  --> $DIR/matching.rs:19:22
+   |
+LL |     let kind = match coded.to_string().as_str() {
+   |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: match on the error's variant or kind, or downcast it
+   = note: `#[deny(error_text_matching)]` on by default
+
+error: matching on the text of an error
+  --> $DIR/matching.rs:23:5
+   |
+LL |     err.to_string().contains("denied")
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: match on the error's variant or kind, or downcast it
+
+error: matching on the text of an error
+  --> $DIR/matching.rs:24:12
+   |
+LL |         || text.starts_with("permission")
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: match on the error's variant or kind, or downcast it
+
+error: matching on the text of an error
+  --> $DIR/matching.rs:25:12
+   |
+LL |         || lower.contains("timed out")
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: match on the error's variant or kind, or downcast it
+
+error: matching on the text of an error
+  --> $DIR/matching.rs:26:12
+   |
+LL |         || format!("failed: {}", coded).ends_with("404")
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: match on the error's variant or kind, or downcast it
+
+error: matching on the text of an error
+  --> $DIR/matching.rs:27:12
+   |
+LL |         || coded.to_string() == "code 5"
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: match on the error's variant or kind, or downcast it
+
+error: matching on the text of an error
+  --> $DIR/matching.rs:28:12
+   |
+LL |         || "code 6" != &*coded.to_string()
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: match on the error's variant or kind, or downcast it
+
+error: matching on the text of an error
+  --> $DIR/matching.rs:33:8
+   |
+LL |     if let "denied" = err.to_string().as_str() {
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: match on the error's variant or kind, or downcast it
+
+error: matching on the text of an error
+  --> $DIR/matching.rs:36:14
+   |
+LL |     matches!(err.to_string().trim_start(), "denied" | "refused")
+   |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: match on the error's variant or kind, or downcast it
+
+error: matching on the text of an error
+  --> $DIR/matching.rs:40:5
+   |
+LL |     err.to_string().contains("denied")
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: match on the error's variant or kind, or downcast it
+
+error: aborting due to 10 previous errors
+

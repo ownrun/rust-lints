@@ -41,6 +41,7 @@ jobs:
             grep -q untyped_result_error "$RUNNER_TEMP/dylint.log"
             grep -q prefer_functional_iteration "$RUNNER_TEMP/dylint.log"
             grep -q unqualified_macro "$RUNNER_TEMP/dylint.log"
+            grep -q error_text_matching "$RUNNER_TEMP/dylint.log"
           }
           check --all-targets
           check --target wasm32-unknown-unknown
