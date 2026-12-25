@@ -66,7 +66,8 @@ Then remove the imports it leaves unused.
 
 The other two libraries have no `dylint.toml` settings. Loading a library turns
 its lint on at the default in the table. Set the level with `DYLINT_RUSTFLAGS`.
-The driver reads that variable and does not read `RUSTFLAGS`.
+Avoid `RUSTFLAGS`: Cargo also passes it to a normal `cargo check`, which reports
+these lints as unknown.
 
 Commit the flags in the consuming workspace's `.cargo/config.toml`, not in
 `Cargo.toml`. A normal `cargo check` does not read this variable:
@@ -78,6 +79,9 @@ DYLINT_RUSTFLAGS = "-W untyped_result_error -D prefer_functional_iteration"
 
 Cargo injects `[env]` into the rustc process Dylint wraps. A value already set
 in the shell wins. Use `{ value = "...", force = true }` to ignore the shell.
+With `--lib`, flags for lints in the other libraries are reported as unknown
+lints, which is an error under `-D warnings`. Use `--all` with committed flags,
+or override the variable for that run.
 
 For one run, set the variable in the shell instead:
 
@@ -98,12 +102,12 @@ forbid.
 On the command line, rustc accepts the lint name with underscores or hyphens.
 Attributes require the underscore names from the table at the top.
 
-`untyped_result_error` starts at forbid. `#[allow]`, `#[expect]`, `#[warn]` and
-`#[deny]` cannot lower it: rustc reports E0453 and keeps the forbid. Pass `-A`,
-`-W` or `-D` in `DYLINT_RUSTFLAGS` for that run. `-F`, whether from that
-variable or from Cargo's `[lints]` table, cannot be lowered later. The variable
-applies to every package in the invocation; check a package on its own with
-`-p <name>` when it needs a different level.
+`untyped_result_error` starts at forbid. `#[allow]`, `#[expect]` and `#[warn]`
+cannot lower it: rustc reports E0453. `#[deny]` is accepted, but the forbid
+still holds. Pass `-A`, `-W` or `-D` in `DYLINT_RUSTFLAGS` for that run. `-F`,
+whether from that variable or from Cargo's `[lints]` table, cannot be lowered
+later. The variable applies to every package in the invocation; check a package
+on its own with `-p <name>` when it needs a different level.
 
 Cargo forwards `[workspace.lints.rust]` and `[lints.rust]` on a Dylint run,
 because those entries become the same flags. Prefer `DYLINT_RUSTFLAGS`: a
@@ -112,38 +116,32 @@ are reported as unknown lints. `DYLINT_RUSTFLAGS` is appended after Cargo's
 flags and overrides them, except it cannot override an earlier `-F`.
 
 `prefer_functional_iteration` starts at warn and `unqualified_macro` starts at
-deny, so attributes can change them. The iteration lint runs before expansion,
-so `cfg(dylint_lib)` is not visible and cannot gate it. Allow `unknown_lints`
-as well, or a normal `cargo check` warns that the name is unknown.
+deny, so attributes can change them. Gate the attribute on the library name, so
+builds that do not load the library do not see an unknown lint:
 
 ```rust
-#[allow(unknown_lints)]
-#[expect(prefer_functional_iteration)]
+#[cfg_attr(dylint_lib = "functional_iteration", expect(prefer_functional_iteration))]
 fn keep_the_loop(items: &[u8]) {
     for item in items {
         let _ = item;
     }
 }
-```
 
-`expect` fails if that item no longer contains a checked loop. `allow` does not.
-An attribute applies to the item it sits on. A crate-level `#!` attribute
-applies to the whole crate.
-
-`unqualified_macro` is a late lint, so `cfg_attr` keeps the allow out of builds
-that do not load the library:
-
-```rust
 #[cfg_attr(dylint_lib = "qualified_macros", allow(unqualified_macro))]
-fn legacy() {
+fn legacy() -> anyhow::Result<()> {
     bail!("context");
 }
 ```
 
-Once `DYLINT_RUSTFLAGS` has lowered `untyped_result_error` to allow, warn or
-deny, the same `cfg_attr` form works with `dylint_lib = "typed_errors"`. If
-`unexpected_cfgs` is enabled, add `cfg(dylint_lib, values(any()))` to its
-`check-cfg` list:
+`expect` warns if that item no longer triggers the lint. `allow` does not. An
+attribute applies to the item it sits on. A crate-level `#!` attribute applies
+to the whole crate.
+
+Once `DYLINT_RUSTFLAGS` has lowered `untyped_result_error` to warn or deny, the
+same form works with `dylint_lib = "typed_errors"`.
+
+Cargo warns about the unknown `dylint_lib` cfg by default. Declare it in
+`Cargo.toml`:
 
 ```toml
 [lints.rust.unexpected_cfgs]
