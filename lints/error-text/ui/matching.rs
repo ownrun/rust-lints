@@ -29,6 +29,13 @@ fn rejected(err: &io::Error, boxed: Box<dyn Error>, coded: Coded) -> bool {
         || kind == 1
 }
 
+fn patterns(err: &io::Error) -> bool {
+    if let "denied" = err.to_string().as_str() {
+        return true;
+    }
+    matches!(err.to_string().trim_start(), "denied" | "refused")
+}
+
 fn generic<E: Error>(err: E) -> bool {
     err.to_string().contains("denied")
 }
@@ -44,6 +51,22 @@ fn accepted(err: &io::Error, coded: Coded, input: &str) -> bool {
         || format!("{input}").contains("error")
         || shown.is_empty()
         || shown != coded.to_string()
+}
+
+fn display(err: &io::Error, source: &io::Error, name: &str) -> String {
+    let mut reused = err.to_string();
+    println!("{reused}");
+    reused = name.to_string();
+    if reused.contains("a") || err.to_string().contains(&source.to_string()) {
+        return reused;
+    }
+    let text = err.to_string();
+    match text.strip_prefix("error: ") {
+        Some(rest) => rest.to_string(),
+        None => match err.to_string() {
+            shown => shown,
+        },
+    }
 }
 
 fn main() {}

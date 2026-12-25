@@ -1,12 +1,8 @@
 error: matching on the text of an error
-  --> $DIR/matching.rs:19:16
+  --> $DIR/matching.rs:19:22
    |
-LL |       let kind = match coded.to_string().as_str() {
-   |  ________________^
-LL | |         "code 1" => 1,
-LL | |         _ => 2,
-LL | |     };
-   | |_____^
+LL |     let kind = match coded.to_string().as_str() {
+   |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^
    |
    = help: match on the error's variant or kind, or downcast it
    = note: `#[deny(error_text_matching)]` on by default
@@ -60,12 +56,28 @@ LL |         || "code 6" != &*coded.to_string()
    = help: match on the error's variant or kind, or downcast it
 
 error: matching on the text of an error
-  --> $DIR/matching.rs:33:5
+  --> $DIR/matching.rs:33:8
+   |
+LL |     if let "denied" = err.to_string().as_str() {
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: match on the error's variant or kind, or downcast it
+
+error: matching on the text of an error
+  --> $DIR/matching.rs:36:14
+   |
+LL |     matches!(err.to_string().trim_start(), "denied" | "refused")
+   |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: match on the error's variant or kind, or downcast it
+
+error: matching on the text of an error
+  --> $DIR/matching.rs:40:5
    |
 LL |     err.to_string().contains("denied")
    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    |
    = help: match on the error's variant or kind, or downcast it
 
-error: aborting due to 8 previous errors
+error: aborting due to 10 previous errors
 

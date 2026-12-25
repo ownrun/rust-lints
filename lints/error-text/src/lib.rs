@@ -13,7 +13,9 @@ use std::ops::ControlFlow;
 use rustc_attr_ir::lang_items::LangItem;
 use rustc_hir::def::Res;
 use rustc_hir::intravisit::{Visitor, walk_expr};
-use rustc_hir::{BinOpKind, Expr, ExprKind, MatchSource, Node, PatKind, QPath};
+use rustc_hir::{
+    BinOpKind, BindingMode, Expr, ExprKind, MatchSource, Mutability, Node, Pat, PatKind, QPath,
+};
 use rustc_infer::infer::TyCtxtInferExt as _;
 use rustc_lint::{LateContext, LateLintPass, LintContext};
 use rustc_middle::ty::{self, Ty, TypeVisitableExt as _};
@@ -27,18 +29,12 @@ dylint_linting::declare_late_lint! {
     "code compares or searches the text of an error"
 }
 
-/// `str` methods that test or search text.
+/// `str` methods that answer yes or no. Others, such as `strip_prefix`, also tidy text for display.
 const MATCHERS: &[&str] = &[
     "contains",
     "ends_with",
     "eq_ignore_ascii_case",
-    "find",
-    "matches",
-    "rfind",
-    "split_once",
     "starts_with",
-    "strip_prefix",
-    "strip_suffix",
 ];
 
 /// Methods whose result still holds the text of the receiver.
@@ -53,40 +49,61 @@ const PASS_THROUGH: &[&str] = &[
     "to_owned",
     "to_uppercase",
     "trim",
+    "trim_end",
+    "trim_start",
 ];
 
 impl<'tcx> LateLintPass<'tcx> for ErrorTextMatching {
     fn check_expr(&mut self, cx: &LateContext<'tcx>, expr: &'tcx Expr<'tcx>) {
         // Tests may check the wording that people see.
-        if cx.sess().is_test_crate() || expr.span.from_expansion() {
+        if cx.sess().is_test_crate() {
             return;
         }
+        // Comparing two errors with each other only finds repeats.
         let matched = match expr.kind {
-            ExprKind::MethodCall(method, text, ..) => {
+            ExprKind::MethodCall(method, text, [pattern], _) => {
                 MATCHERS.contains(&method.ident.as_str())
                     && is_text(cx, text)
                     && is_error_text(cx, text)
+                    && !is_error_text(cx, pattern)
             }
             ExprKind::Binary(op, left, right) => {
-                // Comparing two errors with each other only finds repeats.
                 matches!(op.node, BinOpKind::Eq | BinOpKind::Ne)
                     && is_error_text(cx, left) != is_error_text(cx, right)
             }
-            ExprKind::Match(text, _, MatchSource::Normal) => {
-                is_text(cx, text) && is_error_text(cx, text)
+            ExprKind::Match(text, arms, MatchSource::Normal) => {
+                arms.iter().any(|arm| has_literal(arm.pat))
+                    && is_text(cx, text)
+                    && is_error_text(cx, text)
+            }
+            ExprKind::Let(check) => {
+                has_literal(check.pat) && is_text(cx, check.init) && is_error_text(cx, check.init)
             }
             _ => false,
         };
         if matched {
+            // Rust hides lints that point into `matches!` itself.
+            let span = match expr.kind {
+                ExprKind::Match(text, ..) => text.span,
+                _ => expr.span,
+            };
             cx.emit_span_lint(
                 ERROR_TEXT_MATCHING,
-                expr.span,
+                span,
                 rustc_errors::DiagDecorator(|diag| {
                     diag.primary_message("matching on the text of an error");
                     diag.help("match on the error's variant or kind, or downcast it");
                 }),
             );
         }
+    }
+}
+
+fn has_literal(pat: &Pat<'_>) -> bool {
+    match pat.kind {
+        PatKind::Expr(_) => true,
+        PatKind::Or(pats) => pats.iter().any(has_literal),
+        _ => false,
     }
 }
 
@@ -98,7 +115,7 @@ fn is_text<'tcx>(cx: &LateContext<'tcx>, expr: &Expr<'tcx>) -> bool {
             .is_some_and(|adt| cx.tcx.is_lang_item(adt.did(), LangItem::String))
 }
 
-/// Whether `expr` is the text of an error: `err.to_string()`, `format!("{err}")`, or a local
+/// Whether `expr` is the text of an error: `err.to_string()`, `format!("{err}")`, or an immutable
 /// variable holding either.
 fn is_error_text<'tcx>(cx: &LateContext<'tcx>, expr: &'tcx Expr<'tcx>) -> bool {
     if expr.span.from_expansion() {
@@ -116,7 +133,7 @@ fn is_error_text<'tcx>(cx: &LateContext<'tcx>, expr: &'tcx Expr<'tcx>) -> bool {
         ExprKind::Path(QPath::Resolved(None, path)) => {
             if let Res::Local(binding) = path.res
                 && let Node::Pat(pat) = cx.tcx.hir_node(binding)
-                && let PatKind::Binding(..) = pat.kind
+                && let PatKind::Binding(BindingMode(_, Mutability::Not), ..) = pat.kind
                 && let Node::LetStmt(local) = cx.tcx.parent_hir_node(binding)
                 && let Some(init) = local.init
             {

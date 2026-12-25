@@ -18,12 +18,12 @@ when the trait signature itself fixes that untyped error. An impl that picks
 `std::error::Error` to pass. Plain `loop`, macro-generated loops and loops that
 `.await` on each iteration are outside the iteration check.
 
-The error text check covers `err.to_string()`, `format!("{err}")` and variables
-that hold either, for types that implement `std::error::Error` and for
+The error text check covers `err.to_string()`, `format!("{err}")` and immutable
+variables that hold either, for types that implement `std::error::Error` and for
 `anyhow::Error`. It skips test builds, because tests may check the wording that
-people see. Comparing the texts of two errors is allowed, for example to log a
-repeated error once. The check does not follow text through a function call or a
-struct field.
+people see. Changing the text for display and comparing the texts of two errors
+are allowed. The check does not follow text through a function call, a closure
+parameter or a struct field.
 
 ## Use in a workspace
 
