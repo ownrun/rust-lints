@@ -5,3 +5,7 @@ pub fn untyped_error() -> Result<(), String> {
     println!("bare");
     Ok(())
 }
+
+pub fn error_text(err: &std::io::Error) -> bool {
+    err.to_string().contains("denied")
+}

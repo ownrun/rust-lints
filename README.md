@@ -7,6 +7,7 @@ Custom [Dylint](https://github.com/trailofbits/dylint) lint libraries for Cargo 
 | [typed_errors](lints/typed-errors) | `untyped_result_error` | Forbid | Functions and methods returning `Result` with `String`, `&str` or `()` errors |
 | [functional_iteration](lints/functional-iteration) | `prefer_functional_iteration` | Warn | Handwritten `for`, `while` and `while let` loops that do not await |
 | [qualified_macros](lints/qualified-macros) | `unqualified_macro` | Deny | Calls to configured macros without their full path |
+| [error_text](lints/error-text) | `error_text_matching` | Deny | Code that compares or searches the text of an error |
 
 The error check resolves aliases, associated types and async outputs, including
 `Box<dyn Future>`, pinned or not, and `#[async_trait]` methods. It follows
@@ -16,6 +17,13 @@ when the trait signature itself fixes that untyped error. An impl that picks
 `FromStr`, is still checked. Other error types do not have to implement
 `std::error::Error` to pass. Plain `loop`, macro-generated loops and loops that
 `.await` on each iteration are outside the iteration check.
+
+The error text check covers `err.to_string()`, `format!("{err}")` and variables
+that hold either, for types that implement `std::error::Error` and for
+`anyhow::Error`. It skips test builds, because tests may check the wording that
+people see. Comparing the texts of two errors is allowed, for example to log a
+repeated error once. The check does not follow text through a function call or a
+struct field.
 
 ## Use in a workspace
 
@@ -30,7 +38,8 @@ libraries = [
 ```
 
 `pattern` is a library directory, or an array of them. Use `lints/typed-errors`,
-`lints/functional-iteration` or `lints/qualified-macros` to load one rule. The
+`lints/functional-iteration`, `lints/qualified-macros` or `lints/error-text` to
+load one rule. The
 same `libraries` array can live in a root `dylint.toml` instead of `Cargo.toml`,
 but not in both.
 
@@ -64,7 +73,7 @@ To rewrite existing calls, run
 `cargo dylint --fix --lib qualified_macros --workspace -- --all-targets`.
 Then remove the imports it leaves unused.
 
-The other two libraries have no `dylint.toml` settings. Loading a library turns
+The other libraries have no `dylint.toml` settings. Loading a library turns
 its lint on at the default in the table. Set the level with `DYLINT_RUSTFLAGS`.
 Avoid `RUSTFLAGS`: Cargo also passes it to a normal `cargo check`, which reports
 these lints as unknown.
@@ -115,9 +124,10 @@ normal `cargo check` does not load these lints, so the same `[lints]` entries
 are reported as unknown lints. `DYLINT_RUSTFLAGS` is appended after Cargo's
 flags and overrides them, except it cannot override an earlier `-F`.
 
-`prefer_functional_iteration` starts at warn and `unqualified_macro` starts at
-deny, so attributes can change them. Gate the attribute on the library name, so
-builds that do not load the library do not see an unknown lint:
+`prefer_functional_iteration` starts at warn, `unqualified_macro` and
+`error_text_matching` start at deny, so attributes can change them. Gate the
+attribute on the library name, so builds that do not load the library do not see
+an unknown lint:
 
 ```rust
 #[cfg_attr(dylint_lib = "functional_iteration", expect(prefer_functional_iteration))]
